@@ -1,127 +1,140 @@
-import { MAIN_NAV, SITE_CONFIG } from "@/config/site";
-import { Link } from "@/lib/router";
-import { whatsappUrl } from "@/lib/whatsapp";
-import { InstagramIcon, PhoneIcon } from "./Icons";
-import { BrandMark, Container } from "./ui";
+import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { Logo } from "@/components/Logo";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { siteConfig } from "@/data/site";
+import { buildGeneralContactUrl } from "@/lib/whatsapp";
 
-export function Footer({ hasMobileBar = true }: { hasMobileBar?: boolean }) {
+const QUICK_LINKS = [
+  { label: "Início", href: "/#inicio" },
+  { label: "Imóveis", href: "/#imoveis" },
+  { label: "Regiões", href: "/#regioes" },
+  { label: "Sobre Allan Sales", href: "/#sobre" },
+  { label: "Serviços", href: "/#servicos" },
+  { label: "Contato", href: "/#contato" },
+] as const;
+
+export function Footer() {
   const year = new Date().getFullYear();
+  const whatsappUrl = buildGeneralContactUrl();
 
   return (
-    <footer
-      className={`border-t border-white/10 bg-dark pt-12 text-background sm:pt-14 lg:pt-18 lg:pb-8 ${
-        hasMobileBar ? "pb-[calc(5.75rem+env(safe-area-inset-bottom))]" : "pb-8"
-      }`}
-    >
-      <Container>
-        <div className="grid gap-9 pb-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:pb-12">
-          <div className="min-w-0 md:col-span-2 lg:col-span-5">
-            <div className="flex items-center gap-3.5">
-              <BrandMark size="lg" />
-              <div>
-                <p className="font-display text-[1.85rem] leading-none font-semibold tracking-[-0.01em] text-background">
-                  {SITE_CONFIG.brand.name}
-                </p>
-                <p className="caption-label mt-1.5 text-accent">
-                  {SITE_CONFIG.brand.role}
-                </p>
-              </div>
-            </div>
-            <p className="mt-5 max-w-sm text-pretty text-[0.9375rem] leading-[1.65] text-text-on-dark-muted">
-              Atendimento direto para quem busca imóveis em {SITE_CONFIG.brand.regionFull}. Foco em
-              empreendimentos Moura Dubeux no Nordeste.
+    <footer className="border-t border-white/10 bg-navy-950 text-white/70">
+      <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            <Logo tone="light" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
+              {siteConfig.positioning} Curadoria de imóveis em Boa Viagem, Pina,
+              Candeias, Barra de Jangada e em toda a Região Metropolitana do
+              Recife.
             </p>
-            <p className="mt-3 max-w-sm text-[0.75rem] leading-relaxed text-text-on-dark-muted/75">
-              {SITE_CONFIG.brand.independenceNotice}
+            <p className="mt-5 inline-flex items-center gap-2 rounded-[2px] border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white/75">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-gold-400"
+                aria-hidden="true"
+              />
+              {siteConfig.role} · {siteConfig.creci}
             </p>
           </div>
 
-          <nav aria-label="Navegação do rodapé" className="min-w-0 lg:col-span-3">
-            <p className="caption-label text-accent">Navegação</p>
-            <ul className="mt-4 space-y-2.5">
-              {MAIN_NAV.map((item) => (
-                <li key={item.to}>
+          <div className="lg:col-span-2">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-400">
+              Navegação
+            </h2>
+            <ul className="mt-5 space-y-3">
+              {QUICK_LINKS.map((link) => (
+                <li key={link.href}>
                   <Link
-                    to={item.to}
-                    className="text-[0.9rem] text-text-on-dark-muted underline-offset-4 transition-colors duration-200 hover:text-white hover:underline"
+                    href={link.href}
+                    className="text-sm text-white/70 transition-colors hover:text-white"
                   >
-                    {item.label}
+                    {link.label}
                   </Link>
                 </li>
               ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-400">
+              Atendimento
+            </h2>
+            <ul className="mt-5 space-y-3.5">
               <li>
                 <Link
-                  to="/privacidade"
-                  className="text-[0.9rem] text-text-on-dark-muted underline-offset-4 transition-colors duration-200 hover:text-white hover:underline"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-start gap-2.5 text-sm text-white/75 transition-colors hover:text-white"
                 >
-                  Privacidade
+                  <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-wa" />
+                  <span>
+                    WhatsApp
+                    <span className="block text-xs text-white/50 group-hover:text-white/70">
+                      {siteConfig.whatsapp.display}
+                    </span>
+                  </span>
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/admin"
-                  className="text-[0.84rem] text-text-on-dark-muted/75 underline-offset-4 transition-colors duration-200 hover:text-white hover:underline"
+                  href={siteConfig.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-start gap-2.5 text-sm text-white/75 transition-colors hover:text-white"
                 >
-                  Área do corretor
+                  <InstagramIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
+                  <span>
+                    Instagram
+                    <span className="block text-xs text-white/50 group-hover:text-white/70">
+                      {siteConfig.instagram.handle}
+                    </span>
+                  </span>
                 </Link>
               </li>
             </ul>
-          </nav>
+          </div>
 
-          <div className="min-w-0 lg:col-span-4">
-            <p className="caption-label text-accent">Atendimento</p>
-            <p className="mt-4 text-[0.9rem] leading-relaxed text-text-on-dark-muted">
-              {SITE_CONFIG.brand.regionFull}.
-            </p>
-            <div className="mt-4 flex flex-col gap-3">
-              <a
-                href={whatsappUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-2 text-[0.9375rem] font-semibold text-white underline decoration-accent/70 underline-offset-[6px] tabular-nums transition-colors duration-200 hover:decoration-white"
-              >
-                <PhoneIcon className="h-4 w-4 text-accent" />
-                {SITE_CONFIG.contact.whatsappDisplay}
-              </a>
-              <a
-                href={SITE_CONFIG.contact.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-2 text-[0.9rem] text-text-on-dark-muted underline-offset-4 transition-colors duration-200 hover:text-white hover:underline"
-              >
-                <InstagramIcon className="h-4 w-4 text-accent" />
-                {SITE_CONFIG.contact.instagramHandle}
-              </a>
-            </div>
-            <p className="mt-4 text-[0.75rem] leading-relaxed text-text-on-dark-muted/75">
-              {SITE_CONFIG.credentials.creci.publicFallback}.
-            </p>
+          <div className="lg:col-span-3">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-400">
+              Regiões de atuação
+            </h2>
+            <ul className="mt-5 space-y-2.5">
+              {siteConfig.regions.map((region) => (
+                <li
+                  key={region}
+                  className="flex items-start gap-2.5 text-sm text-white/70"
+                >
+                  <MapPin
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400"
+                    aria-hidden="true"
+                  />
+                  {region}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-white/15 py-6 text-[0.75rem] leading-relaxed text-text-on-dark-muted/80 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <p>
-              © {year} {SITE_CONFIG.brand.name} · {SITE_CONFIG.brand.role} ·{" "}
-              {SITE_CONFIG.brand.regionShort}
-            </p>
-            <p className="max-w-xl text-[0.7rem] text-text-on-dark-muted/65">
-              {SITE_CONFIG.credits.photosSummary}
-            </p>
-          </div>
-
-          <p className="shrink-0 text-[0.72rem]">
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {siteConfig.name} · {siteConfig.role} · {siteConfig.creci}
+          </p>
+          <p>
+            Desenvolvido por{" "}
             <a
-              href={SITE_CONFIG.credits.developerUrl}
+              href={siteConfig.developer.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-text-on-dark-muted/70 underline decoration-white/20 underline-offset-4 transition-colors duration-200 hover:text-white hover:decoration-white/60"
+              className="font-sans font-semibold text-white underline decoration-gold-400 decoration-2 underline-offset-4 transition-colors hover:text-gold-300"
             >
-              Desenvolvido por {SITE_CONFIG.credits.developerName}
+              {siteConfig.developer.name}
             </a>
           </p>
         </div>
-      </Container>
+      </div>
     </footer>
   );
 }

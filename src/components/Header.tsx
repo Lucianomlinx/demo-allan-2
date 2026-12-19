@@ -1,192 +1,152 @@
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { MAIN_NAV, SITE_CONFIG } from "@/config/site";
-import { Link, useRouter } from "@/lib/router";
-import { whatsappUrl } from "@/lib/whatsapp";
-import { cn } from "@/utils/cn";
-import { CloseIcon, MenuIcon, WhatsAppIcon } from "./Icons";
-import { EASE_EXPO } from "./Motion";
-import { BrandMark, BrokerAvatar } from "./ui";
+"use client";
 
-type HeaderProps = {
-  menuOpen: boolean;
-  onMenuOpenChange: (open: boolean) => void;
-};
+import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Logo } from "@/components/Logo";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { siteConfig } from "@/data/site";
+import { buildGeneralContactUrl } from "@/lib/whatsapp";
 
-export function Header({ menuOpen, onMenuOpenChange }: HeaderProps) {
-  const { location } = useRouter();
+const NAV_LINKS = [
+  { label: "Início", href: "/#inicio" },
+  { label: "Imóveis", href: "/#imoveis" },
+  { label: "Regiões", href: "/#regioes" },
+  { label: "Sobre", href: "/#sobre" },
+  { label: "Serviços", href: "/#servicos" },
+  { label: "Contato", href: "/#contato" },
+] as const;
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const whatsappUrl = buildGeneralContactUrl();
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!open) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onMenuOpenChange(false);
+      if (event.key === "Escape") setOpen(false);
     }
 
-    function handleResize() {
-      if (window.innerWidth >= 1024) onMenuOpenChange(false);
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [menuOpen, onMenuOpenChange]);
-
-  function isActive(to: string): boolean {
-    if (to === "/imoveis") {
-      return location.pathname === "/imoveis" || location.pathname.startsWith("/imoveis/");
-    }
-    if (to.startsWith("/#")) {
-      return location.pathname === "/" && location.sectionId === to.slice(2);
-    }
-    return location.pathname === to;
-  }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="site-header-inner mx-auto flex h-[64px] w-full max-w-[80rem] items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:h-[68px] sm:px-8 lg:h-[78px] lg:px-10">
-        <Link
-          to="/"
-          onClick={() => onMenuOpenChange(false)}
-          className="group flex min-w-0 items-center gap-2 sm:gap-3"
-          aria-label={`${SITE_CONFIG.brand.name}, ${SITE_CONFIG.brand.role} em ${SITE_CONFIG.brand.regionShort}: ir para o início`}
-        >
-          <BrandMark size="sm" className="h-8 w-8 text-[0.88rem] min-[360px]:h-9 min-[360px]:w-9 min-[360px]:text-[0.95rem] sm:h-10 sm:w-10 sm:text-[1.05rem]" />
-          <span className="flex min-w-0 flex-col leading-none">
-            <span className="truncate font-display text-[1.22rem] leading-none font-semibold tracking-[-0.01em] text-text-primary transition-colors duration-200 group-hover:text-primary min-[360px]:text-[1.4rem] sm:text-[1.6rem]">
-              {SITE_CONFIG.brand.name}
-            </span>
-            <span className="mt-1 text-[0.56rem] font-semibold tracking-[0.08em] whitespace-nowrap text-accent-ink uppercase min-[360px]:text-[0.625rem]">
-              {SITE_CONFIG.brand.role}
-            </span>
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-navy-950/95 text-white backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[80px] lg:px-8">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="min-w-0" onClick={() => setOpen(false)}>
+            <Logo />
+          </div>
+          <span className="hidden border-l border-white/15 pl-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 xl:inline-block">
+            {siteConfig.creci}
           </span>
-        </Link>
+        </div>
 
-        <nav aria-label="Navegação principal" className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {MAIN_NAV.map((item) => {
-            const active = isActive(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative py-1 text-[0.875rem] font-semibold whitespace-nowrap transition-colors duration-200",
-                  active ? "text-primary" : "text-text-primary/80 hover:text-primary",
-                )}
-              >
-                {item.label}
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-accent"
-                  />
-                )}
-              </Link>
-            );
-          })}
+        <nav
+          aria-label="Navegação principal"
+          className="hidden items-center gap-6 lg:flex xl:gap-8"
+        >
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="relative py-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/75 transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-gold-400 after:transition-all after:duration-300 hover:text-white hover:after:w-full"
+            >
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5">
-          <a
-            href={whatsappUrl()}
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href={siteConfig.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-whatsapp hidden px-5 py-2.5 text-[0.875rem] whitespace-nowrap lg:inline-flex"
+            aria-label={`Instagram de ${siteConfig.name} (${siteConfig.instagram.handle})`}
+            className="hidden h-10 w-10 items-center justify-center rounded-[2px] border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-navy-950 sm:inline-flex"
           >
-            <WhatsAppIcon className="h-[18px] w-[18px] shrink-0" />
-            WhatsApp
-          </a>
+            <InstagramIcon className="h-[17px] w-[17px]" />
+          </Link>
+
+          <Link
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden items-center justify-center gap-2 rounded-[2px] bg-gold-500 px-5 py-2.5 text-[13px] font-bold text-navy-950 transition-colors hover:bg-gold-400 sm:inline-flex"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            Falar no WhatsApp
+          </Link>
 
           <button
             type="button"
-            onClick={() => onMenuOpenChange(!menuOpen)}
-            aria-expanded={menuOpen}
+            onClick={() => setOpen((current) => !current)}
+            aria-expanded={open}
             aria-controls="menu-mobile"
-            aria-label={menuOpen ? "Fechar navegação" : "Abrir navegação"}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-primary transition-colors duration-200 hover:border-primary lg:hidden"
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-white/25 text-white transition-colors hover:bg-white hover:text-navy-950 lg:hidden"
           >
-            {menuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+            {open ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="menu-mobile"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.22, ease: EASE_EXPO }}
-            className="mobile-drawer absolute inset-x-0 top-full flex h-[calc(100dvh-64px)] max-h-[calc(100dvh-64px)] flex-col overflow-y-auto border-t border-border bg-background pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] shadow-[var(--shadow-card-hover)] sm:h-[calc(100dvh-68px)] sm:max-h-[calc(100dvh-68px)] sm:px-8 lg:hidden"
+      {open ? (
+        <div
+          id="menu-mobile"
+          className="border-t border-white/10 bg-navy-950 shadow-[0_24px_40px_-24px_rgba(0,0,0,0.7)] lg:hidden"
+        >
+          <nav
+            aria-label="Navegação mobile"
+            className="mx-auto flex w-full max-w-7xl flex-col px-4 pb-6 pt-2 sm:px-6"
           >
-            <p className="caption-label flex items-center gap-2.5 pb-2 text-accent-ink">
-              <span aria-hidden="true" className="h-[1.5px] w-6 bg-accent" />
-              {SITE_CONFIG.brand.regionShort}
-            </p>
-
-            <nav aria-label="Navegação no celular" className="flex flex-col">
-              {MAIN_NAV.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => onMenuOpenChange(false)}
-                  className="flex min-h-[48px] items-center border-b border-border py-2.5 font-display text-[1.4rem] leading-tight font-semibold text-text-primary transition-colors duration-200 hover:text-primary sm:text-[1.6rem]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            {NAV_LINKS.map((link) => (
               <Link
-                to="/privacidade"
-                onClick={() => onMenuOpenChange(false)}
-                className="flex min-h-[44px] items-center border-b border-border py-2.5 text-[0.9375rem] font-semibold text-text-muted transition-colors duration-200 hover:text-primary"
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-white/10 py-3.5 font-display text-lg font-bold text-white transition-colors hover:text-gold-400"
               >
-                Privacidade
+                {link.label}
               </Link>
+            ))}
+
+            <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
               <Link
-                to="/admin"
-                onClick={() => onMenuOpenChange(false)}
-                className="flex min-h-[44px] items-center border-b border-border py-2.5 text-[0.875rem] font-medium text-text-muted transition-colors duration-200 hover:text-primary"
-              >
-                Área do corretor
-              </Link>
-            </nav>
-
-            <div className="mt-auto pt-8">
-              <div className="flex items-center gap-3 rounded-[1.25rem] border border-border bg-surface p-3.5">
-                <BrokerAvatar size="md" alt="" />
-                <div className="min-w-0">
-                  <p className="text-[0.9375rem] font-semibold text-text-primary">
-                    {SITE_CONFIG.brand.name}
-                  </p>
-                  <p className="truncate text-[0.8125rem] text-text-muted">
-                    Atendimento direto pelo WhatsApp
-                  </p>
-                </div>
-              </div>
-
-              <a
-                href={whatsappUrl()}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => onMenuOpenChange(false)}
-                className="btn-whatsapp mt-3.5 w-full py-4 text-[0.9375rem]"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-wa px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-wa-dark"
               >
-                <WhatsAppIcon className="h-5 w-5 shrink-0" />
-                Receber plantas e valores
-              </a>
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+                Falar no WhatsApp
+              </Link>
+              <Link
+                href={siteConfig.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-white/25 px-5 py-3.5 text-sm font-bold text-white transition-colors hover:border-white hover:bg-white hover:text-navy-950"
+              >
+                <InstagramIcon className="h-[18px] w-[18px]" />
+                Instagram
+              </Link>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+            <p className="mt-4 text-center text-xs text-white/50">
+              {siteConfig.whatsapp.display} · {siteConfig.creci}
+            </p>
+          </nav>
+        </div>
+      ) : null}
     </header>
   );
 }
